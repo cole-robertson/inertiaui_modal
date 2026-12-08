@@ -19,15 +19,15 @@ Gem::Specification.new do |spec|
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.1"
 
-  spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = spec.homepage
   spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
+  spec.metadata["bug_tracker_uri"] = "#{spec.homepage}/issues"
   spec.metadata["rubygems_mfa_required"] = "true"
 
   spec.files = Dir.glob("{lib}/**/*") + %w[LICENSE.txt README.md CHANGELOG.md]
   spec.require_paths = ["lib"]
 
-  spec.add_dependency "activesupport", ">= 7.1"
-  spec.add_dependency "inertia_rails", ">= 3.11"
-  spec.add_dependency "railties", ">= 7.1"
+  spec.add_dependency "activesupport", ">= 7.1", "< 9.0"
+  spec.add_dependency "inertia_rails", ">= 3.11", "< 5.0"
+  spec.add_dependency "railties", ">= 7.1", "< 9.0"
 end
