@@ -57,17 +57,21 @@ module InertiauiModal
 
     private
 
-    # Rewrites HTTP_REFERER to the validated same-origin X-InertiaUI-Modal-Base-Url so
-    # Rails' `redirect_back` and `redirect_back_or_to` return to the page beneath the
-    # open modals (including validation failure redirects on PATCH/POST).
+    # Rewrites HTTP_REFERER to the validated same-origin X-InertiaUI-Modal-Base-Url on
+    # Inertia requests so Rails' `redirect_back` and `redirect_back_or_to` return to
+    # the page beneath open modals (including validation failure redirects on PATCH/POST).
     #
     # Preserves the original referer first so BaseUrl.resolve still inspects it as
     # priority (2) when X-InertiaUI-Modal-Base-Url is absent or rejected.
+    # Skips self-referential paths on GET/HEAD to prevent redirect loops while still
+    # allowing RESTful mutations (e.g. PATCH /sites/1 when baseUrl is /sites/1).
     def _apply_inertiaui_modal_referer
       @_inertiaui_modal_original_referer = request.referer
+      return unless request.inertia?
 
       candidate = request.inertia_modal_base_url
       return unless candidate
+      return if (request.get? || request.head?) && BaseUrl.points_to?(request, candidate)
 
       request.set_header("HTTP_REFERER", "#{request.base_url}#{candidate}")
     end

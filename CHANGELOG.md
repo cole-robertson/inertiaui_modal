@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1] - 2026-12-07
+
+### Fixed
+- Hook `InertiaRails::Renderer#page` instead of `build_page` so `_inertiaui_modal` injection works across all supported `inertia_rails` 3.11+ versions (not only 3.23+).
+- Scope `HTTP_REFERER` rewriting to Inertia requests (`request.inertia?`) and skip self-referential paths on `GET`/`HEAD` requests to avoid self-redirect loops on non-mutation endpoints while preserving RESTful `PATCH`/`POST` validation redirects.
+- Include `Referer` in `Vary` response headers on modal renders alongside `X-InertiaUI-Modal` and `X-InertiaUI-Modal-Base-Url`.
+
 ## [0.1.0] - 2026-12-07
 
 ### Added

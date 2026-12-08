@@ -36,6 +36,7 @@ DummyApp::Application.routes.draw do
       get :replace_modal
       get :plain_page
       get :external_base_modal
+      get :bounce_back
       post :close_with_redirect_option
       post :close_all_with_result
       post :close_levels_with_result
@@ -110,6 +111,10 @@ class SitesController < ApplicationController
 
   def external_base_modal
     render inertia_modal: "sites/external", base_url: "https://docs.example.com/guide"
+  end
+
+  def bounce_back
+    redirect_back_or_to sites_path
   end
 
   def encoded_edit

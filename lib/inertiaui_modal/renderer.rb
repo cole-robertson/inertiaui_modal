@@ -4,23 +4,24 @@ require "inertia_rails/renderer"
 
 module InertiauiModal
   module Renderer
-    VARY_HEADERS = [InertiauiModal::HEADER_MODAL, InertiauiModal::HEADER_BASE_URL].freeze
+    VARY_HEADERS = [InertiauiModal::HEADER_MODAL, InertiauiModal::HEADER_BASE_URL, "Referer"].freeze
 
     # Injects `_inertiaui_modal` after `prop_transformer` and `BigIntegers.encode`
-    # (the same lifecycle step where InertiaRails injects `meta_prop`), so apps using
+    # by hooking `InertiaRails::Renderer#page` (present across all InertiaRails 3.11+
+    # releases, unlike `build_page` which was introduced in 3.23), so apps using
     # camelCase `prop_transformer`, serializer `props:`, or `use_inertia_instance_props`
     # never corrupt `_inertiaui_modal` or `baseUrl`.
     module RendererPatch
       private
 
-      def build_page
-        page = super
+      def page
+        result = super
         meta = @controller.instance_variable_get(:@_inertiaui_modal_meta)
-        if meta
-          page[:props] = page[:props].dup if page[:props].frozen?
-          page[:props][InertiauiModal::MODAL_PROP] = meta
+        if meta && !result[:props].key?(InertiauiModal::MODAL_PROP)
+          result[:props] = result[:props].dup if result[:props].frozen?
+          result[:props][InertiauiModal::MODAL_PROP] = meta
         end
-        page
+        result
       end
     end
 

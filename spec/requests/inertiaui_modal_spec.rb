@@ -111,11 +111,11 @@ RSpec.describe "InertiauiModal", type: :request do
       expect(inertia).to have_modal_base_url("https://docs.example.com/guide")
     end
 
-    it "appends X-InertiaUI-Modal and X-InertiaUI-Modal-Base-Url to Vary" do
+    it "appends X-InertiaUI-Modal, X-InertiaUI-Modal-Base-Url, and Referer to Vary" do
       get edit_site_path(1), headers: inertia_headers
 
       vary = response.headers["Vary"].split(",").map(&:strip)
-      expect(vary).to include("X-Inertia", "X-InertiaUI-Modal", "X-InertiaUI-Modal-Base-Url")
+      expect(vary).to include("X-Inertia", "X-InertiaUI-Modal", "X-InertiaUI-Modal-Base-Url", "Referer")
     end
 
     it "does not mark ordinary render inertia: responses as modals" do
@@ -185,6 +185,26 @@ RSpec.describe "InertiauiModal", type: :request do
             )
 
       expect(response).to redirect_to(edit_site_url(1))
+    end
+
+    it "does not rewrite HTTP_REFERER on non-Inertia requests" do
+      get bounce_back_sites_path,
+          headers: {
+            "Referer" => "http://www.example.com/sites/1",
+            "X-InertiaUI-Modal-Base-Url" => "/sites/2"
+          }
+
+      expect(response).to redirect_to("http://www.example.com/sites/1")
+    end
+
+    it "skips self-referential X-InertiaUI-Modal-Base-Url on GET/HEAD requests" do
+      get bounce_back_sites_path,
+          headers: inertia_headers.merge(
+            "Referer" => "http://www.example.com/sites/1",
+            "X-InertiaUI-Modal-Base-Url" => bounce_back_sites_path
+          )
+
+      expect(response).to redirect_to("http://www.example.com/sites/1")
     end
   end
 
